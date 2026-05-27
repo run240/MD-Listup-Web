@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MINIDISC Inventory Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sticky-top-wrapper">
+  <div class="container">
+    <header>
+      <div class="header-top-row">
+        <div class="logo-title-container">
+          <h1 class="logo-title">
+            <span class="logo-icon" aria-hidden="true">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/9/9b/MiniDisc-Logo.svg" alt="MiniDisc logo">
+            </span>
+            MINIDISC <span>Inventory Management</span>
+          </h1>
+        </div>
+        <div class="button-group">
+          <button class="btn-add" id="open-modal-btn">+ 새 기기 등록</button>
+          <button class="btn-image-export" id="download-image-btn">🖼️ 사진 모아받기</button>
+          <button class="btn-excel" id="download-excel-btn">📊 CSV 다운로드</button>
+          <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+          <button class="btn-import" id="import-csv-btn">📂 CSV 불러오기</button>
+        </div>
+      </div>
+      
+      <div class="dashboard-summary">
+        <div class="summary-card total" id="card-TOTAL">
+          <p class="card-label">📦 전체 보유</p>
+          <h3 id="total-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-SONY">
+          <p class="card-label"><span class="text-logo sony">SONY</span></p>
+          <h3 id="sony-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-AIWA">
+          <p class="card-label"><span class="text-logo aiwa">aiwa</span></p>
+          <h3 id="aiwa-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-SHARP">
+          <p class="card-label"><span class="text-logo sharp">SHARP</span></p>
+          <h3 id="sharp-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-PANASONIC">
+          <p class="card-label"><span class="text-logo panasonic">Panasonic</span></p>
+          <h3 id="panasonic-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-KENWOOD">
+          <p class="card-label"><span class="text-logo kenwood">KENWOOD</span></p>
+          <h3 id="kenwood-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-VICTOR">
+          <p class="card-label"><span class="text-logo victor">Victor</span></p>
+          <h3 id="victor-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-PIONEER">
+          <p class="card-label"><span class="text-logo pioneer">Pioneer</span></p>
+          <h3 id="pioneer-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-JVC">
+          <p class="card-label"><span class="text-logo jvc">JVC</span></p>
+          <h3 id="jvc-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-ONKYO">
+          <p class="card-label"><span class="text-logo onkyo">ONKYO</span></p>
+          <h3 id="onkyo-count">0 대</h3>
+        </div>
+        <div class="summary-card" id="card-ETC">
+          <p class="card-label"><span class="text-logo etc-brand">ETC</span></p>
+          <h3 id="etc-count">0 대</h3>
+        </div>
+      </div>
+    </header>
+
+    <div class="control-bar">
+      <div class="search-filter-group">
+        <input type="text" id="search-input" class="input-search" placeholder="고유번호, 모델명, 특이사항 검색...">
+        <select id="brand-filter" class="select-filter">
+          <option value="">모든 브랜드</option>
+          <option value="SONY">SONY</option>
+          <option value="AIWA">AIWA</option>
+          <option value="SHARP">SHARP</option>
+          <option value="PANASONIC">PANASONIC</option>
+          <option value="KENWOOD">KENWOOD</option>
+          <option value="VICTOR">VICTOR</option>
+          <option value="PIONEER">PIONEER</option>
+          <option value="JVC">JVC</option>
+          <option value="ONKYO">ONKYO</option>
+          <option value="ETC">ETC</option>
+        </select>
+        <select id="remote-filter" class="select-filter">
+          <option value="">리모컨 전체</option>
+          <option value="O">리모컨 있음 (O)</option>
+          <option value="X">리모컨 없음 (X)</option>
+        </select>
+        <select id="battery-filter" class="select-filter">
+          <option value="">보밥 전체</option>
+          <option value="O">보밥 있음 (O)</option>
+          <option value="X">없음 (X)</option>
+        </select>
+        <select id="repair-filter" class="select-filter">
+          <option value="">수리 : 전체</option>
+          <option value="정상">정상</option>
+          <option value="입원">엘릭 병원 수리중</option>
+          <option value="자가수리">자가수리</option>
+          <option value="퇴원">퇴원 (수리완료)</option>
+        </select>
+        <select id="color-filter" class="select-filter">
+          <option value="">색상 : 전체</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container main-content-container">
+  <div class="table-container">
+    <table class="main-table">
+      <thead>
+        <tr>
+          <th class="col-drag"></th>
+          <th class="col-num">번호</th>
+          <th class="col-sticky-num">관리번호</th>
+          <th class="col-brand">브랜드</th>
+          <th class="col-model">색상/모델명</th>
+          <th class="col-thumb">이미지</th>
+          <th class="col-notes">특이사항</th>
+          <th class="col-status">리모컨</th>
+          <th class="col-status">보밥</th>
+          <th class="col-repair">수리</th>
+          <th class="col-actions">관리</th>
+        </tr>
+      </thead>
+      <tbody id="device-table-body">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" id="device-modal">
+  <div class="modal-content">
+    <h2 id="modal-title">새 기기 등록하기</h2>
+    <form id="device-form">
+      <div class="form-row-inline" style="margin-bottom: 1rem;">
+        <div class="form-group" style="flex: 1;">
+          <label for="form-sticky-num">고유 관리 번호 (스티커 번호)</label>
+          <input type="text" id="form-sticky-num" required placeholder="예: 5">
+        </div>
+      </div>
+
+      <div class="form-row-inline-three">
+        <div class="form-group">
+          <label for="form-brand">브랜드</label>
+          <select id="form-brand" required>
+            <option value="SONY">SONY</option>
+            <option value="AIWA">AIWA</option>
+            <option value="SHARP">SHARP</option>
+            <option value="PANASONIC">PANASONIC</option>
+            <option value="KENWOOD">KENWOOD</option>
+            <option value="VICTOR">VICTOR</option>
+            <option value="PIONEER">PIONEER</option>
+            <option value="JVC">JVC</option>
+            <option value="ONKYO">ONKYO</option>
+            <option value="ETC">ETC</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="form-model">모델명</label>
+          <input type="text" id="form-model" required placeholder="예: MZ-R900">
+        </div>
+        <div class="form-group">
+          <label for="form-color-select">기기 색상</label>
+          <div class="color-select-wrapper">
+            <span id="form-color-icon" class="color-badge-large"></span>
+            <select id="form-color-select">
+              <option value="화이트">⚪ 화이트</option>
+              <option value="검정">⚫ 검정</option>
+              <option value="실버">🔘 실버</option>
+              <option value="그레이">🩶 그레이</option>
+              <option value="레드">🔴 레드</option>
+              <option value="오렌지">🟠 오렌지</option>
+              <option value="노랑">🟡 노랑</option>
+              <option value="블루">🔵 블루</option>
+              <option value="그린">🟢 그린</option>
+              <option value="핑크">🩷 핑크</option>
+              <option value="etc">🎨 기타 (직접 입력)</option>
+            </select>
+          </div>
+          <input type="text" id="form-color-custom" placeholder="색상 직접 입력" style="display: none; margin-top: 0.5rem;">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="form-image-url">기기 사진 URL</label>
+        <input type="url" id="form-image-url" placeholder="이미지 웹 주소(URL)를 입력하거나 붙여넣으세요">
+        <div id="image-preview-container" class="preview-container" style="display: none;">
+          <img id="image-preview" src="" alt="미리보기" referrerpolicy="no-referrer">
+          <button type="button" id="remove-image-btn" class="btn-remove-image">이미지 삭제</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="form-notes">특이사항</label>
+        <textarea id="form-notes" rows="2" placeholder="기기 상태, 고장 여부 등 기록"></textarea>
+      </div>
+
+      <div class="form-row-inline-three">
+        <div class="form-group">
+          <label for="form-remote">리모컨 여부</label>
+          <select id="form-remote">
+            <option value="O">정품 리모컨 있음 (O)</option>
+            <option value="X">없음 (X)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="form-battery">보조배터리통 (보밥)</label>
+          <select id="form-battery">
+            <option value="O">보밥 있음 (O)</option>
+            <option value="X">없음 (X)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="form-repair">수리 상태</label>
+          <select id="form-repair">
+            <option value="정상">정상</option>
+            <option value="입원">엘릭 병원 수리중</option>
+            <option value="자가수리">자가수리</option>
+            <option value="퇴원">퇴원 (수리 완료)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="close-modal-btn">취소</button>
+        <button type="submit" class="btn-save">등록하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="image-viewer-modal" id="image-viewer-modal">
+  <span class="viewer-close" id="viewer-close-btn">&times;</span>
+  <img class="viewer-content" id="viewer-large-img" alt="확대 이미지" referrerpolicy="no-referrer">
+</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
